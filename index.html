@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Si AKAL SEHAT – Lembar Kerja Kalibrasi</title>
+<style>
+:root{--t:#0aa394;--n:#0b3b5a;--c:#f76c6c;--bg:#f7f9fc;--b:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Roboto,"Segoe UI",Arial,sans-serif;color:var(--n);background:var(--bg)}
+header{background:#fff;box-shadow:0 2px 12px #0b3b5a14;padding:12px 6%;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+header b{font-size:22px;letter-spacing:-.5px}header b i{color:var(--t);font-style:normal}header a{color:var(--n);text-decoration:none;font-weight:500}
+.hero{padding:46px 6% 26px}.rib{display:inline-block;background:var(--t);color:#fff;font-weight:700;letter-spacing:.25em;font-size:12px;padding:8px 26px;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.hero h1{font-size:34px;margin:12px 0 6px}.hero h1 span{color:var(--t)}.hero p{max-width:640px;margin:0}
+main{padding:0 6% 50px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--b);border-radius:12px;padding:16px;cursor:pointer;box-shadow:0 4px 14px #0b3b5a0d}
+.card:hover,.card.on{border-color:var(--t)}.card b{display:block;font-size:16px}.card small{color:#5b7a90}
+fieldset{background:#fff;border:1px solid var(--b);border-radius:12px;margin:16px 0;padding:14px 16px}legend{font-weight:700;color:var(--t);padding:0 8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:500}input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--b);border-radius:8px;font:inherit;color:var(--n);background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #0aa39455;border-color:var(--t)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--b);padding:5px 7px;text-align:center;font-size:13px}th{background:#e8f6f4}td input,td select{padding:5px;min-width:80px}
+h4{margin:14px 0 6px}button{font:inherit;font-weight:700;color:#fff;background:var(--t);border:0;border-radius:8px;padding:11px 20px;cursor:pointer;margin:4px 6px 4px 0}button.c{background:var(--c)}
+.v{display:inline-block;font-size:20px;font-weight:700;padding:8px 20px;border-radius:8px;color:#fff;background:#8aa}.v.LAIK{background:#17a05d}.v.TIDAK{background:#d9363e}
+#cert{display:none}
+@media print{body>*:not(#cert){display:none!important}#cert{display:block;background:#fff}@page{size:A4;margin:14mm 14mm 18mm;@bottom-center{content:"Halaman " counter(page) " dari " counter(pages);font-size:10px}}}
+#cert{font:12px/1.4 "Times New Roman",serif;color:#000}#cert table{margin:4px 0}#cert th,#cert td{border:1px solid #000;font-size:11px;padding:3px 5px;background:none}#cert .k{text-align:center;border-bottom:3px double #000;margin-bottom:8px}#cert h3{text-align:center;margin:8px 0 0}#cert .n{border:0;text-align:left}#cert h5{margin:10px 0 3px;font-size:12px}
+</style></head><body>
+<header><b>Si<i>AkalSehat</i></b><a href="#pilih">Lembar Kerja</a><a href="#hasil">Hasil &amp; Sertifikat</a></header>
+<div class="hero"><span class="rib">UPT KALIBRASI KABUPATEN MALANG</span><h1>Lembar Kerja <span>Kalibrasi Digital</span></h1><p>Isi data pengukuran, hitung koreksi dan ketidakpastian otomatis, tentukan laik pakai, lalu unduh sertifikat (PDF) dan hasil (Excel).</p></div>
+<main><div id="pilih" class="cards"></div><div id="form"></div><div id="hasil"></div></main>
+<section id="cert"></section>
+<script src="js/core.js"></script><script src="alat/timbangan-bayi.js"></script><script src="alat/ph-meter.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),PET=['Fajar Setiono, ST','Alcham Andrian, S.Tr.Kes.','Adventria Wijayanti, A.Md.Kes','Entin Khusnul Khotimah, A.Md.TE','Moh. Fatkhur Rohman, S.T.','Nur Inayati Khoiron, S.Tr.Kes','Mochammad Nawawi Abror, AMTE','Isthifaiyatul Mahmudah, A.Md.Kes','Fadilla Putri Devito Nur Azizah, A.Md.Kes'];
+let cur,last;
+const fld=(n,l,v='',t='number',o)=>`<label>${l}`+(o?`<select name="${n}">${o.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}</select>`:`<input name="${n}" type="${t}" step="any" value="${v}">`)+'</label>';
+const tb=(h,r,x='')=>`<div class="sc"><table><tr>${h.map(y=>`<th>${y}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(y=>`<td>${y??''}</td>`).join('')}</tr>`).join('')}</table></div>`;
+$('#pilih').innerHTML=ALAT.map(m=>`<div class="card" id="c-${m.id}" onclick="show('${m.id}')"><b>${m.nama}</b><small>${m.mk.split(' tentang')[0]}</small></div>`).join('');
+function show(id){
+  cur=ALAT.find(m=>m.id==id);document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.id=='c-'+id));
+  const ok=['Baik','Tidak Baik'],T=t=>{const R=t.rows||Array.from({length:t.n},(_,i)=>i+1);return `<h4>${t.t}</h4><div class="sc"><table><tr><th>#</th>${t.c.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${R.map((r,i)=>`<tr><td>${r}</td>${t.c.map(c=>`<td>${fld(`tab.${t.k}.${i}.${c[0]}`,'',c[2]??'','number',c[3])}</td>`).join('')}</tr>`).join('')}</table></div>`};
+  $('#form').innerHTML=`<h2>${cur.nama}</h2><p>${cur.mk}</p>
+  <fieldset><legend>Data alat &amp; administrasi</legend><div class="g">${fld('u.merk','Merek','','text')}${fld('u.tipe','Tipe/Model','','text')}${fld('u.seri','No. Seri','','text')}${cur.alat.map(([k,l,v,t])=>fld('alat.'+k,l,v,t||'number')).join('')}${fld('u.inst','Nama instansi (customer)','','text')}${fld('u.alamat','Alamat customer','','text')}${fld('u.ruang','Nama ruangan','','text')}${fld('u.tt','Tanggal terima','','date')}${fld('u.tk','Tanggal kalibrasi','','date')}${fld('u.no','Nomor sertifikat','','text')}${fld('u.petugas','Petugas','','',PET)}${fld('u.penyelia','Penyelia','','',PET)}</div>
+  <label>Alat standar &amp; ketertelusuran (satu per baris: nama, merek, no. seri, no. sertifikat)<textarea name="u.std" rows="3"></textarea></label></fieldset>
+  <fieldset><legend>Kondisi ruangan (nilai terkoreksi)</legend><div class="g">${fld('u.rs','Suhu sebelum (°C)')}${fld('u.rt','Suhu sesudah (°C)')}${fld('u.hs','Kelembaban sebelum (%RH)')}${fld('u.ht','Kelembaban sesudah (%RH)')}</div></fieldset>
+  <fieldset><legend>Pemeriksaan fisik &amp; fungsi</legend>${tb(['Parameter','Fisik','Fungsi'],cur.fisik.map((x,i)=>[x,fld(`f.${i}.a`,'','Baik','',ok),fld(`f.${i}.b`,'','Baik','',ok)]))}</fieldset>
+  <fieldset><legend>Pengukuran kinerja</legend>${cur.tabel.map(T).join('')}</fieldset><button onclick="run()">Hitung &amp; buat sertifikat</button>`;
+}
+function collect(){const d={};document.querySelectorAll('#form [name]').forEach(e=>{const p=e.name.split('.');let o=d;p.slice(0,-1).forEach(k=>o=o[k]??={});o[p.at(-1)]=e.type=='number'?(e.value===''?NaN:+e.value):e.value});return d}
+function run(){
+  const d=collect(),r=cur.hitung(d);last=[d,r];
+  $('#hasil').innerHTML=`<h2>Hasil</h2><span class="v ${r.hasil.split(' ')[0]}">${r.hasil}</span><p>${r.ket}</p>${r.blok.map(b=>`<h4>${b.t}</h4>`+tb(b.h,b.r)).join('')}<button onclick="window.print()">Unduh sertifikat (PDF)</button><button class="c" onclick="xls()">Unduh hasil (Excel)</button><p><small>Tombol PDF membuka dialog cetak: pilih "Simpan sebagai PDF".</small></p>`;
+  $('#cert').innerHTML=cert(cur,d,r);$('#hasil').scrollIntoView({behavior:'smooth'});
+}
+function cert(m,d,r){
+  const u=d.u,dt=v=>v?new Date(v).toLocaleDateString('id-ID',{dateStyle:'long'}):'',kv=x=>`<table>${x.map(([a,b])=>`<tr><td class="n" style="width:32%">${a}</td><td class="n">: ${b??''}</td></tr>`).join('')}</table>`;
+  return `<div class="k"><b>PEMERINTAH KABUPATEN MALANG<br>DINAS KESEHATAN<br>UPT PENGUJIAN DAN KALIBRASI ALAT KESEHATAN</b><br>Jl. Panji No. 120 Kepanjen Malang</div>
+  <h3>SERTIFIKAT KALIBRASI</h3><div style="text-align:center"><b>${m.judul}</b><br>Nomor : ${u.no||''}</div>
+  ${kv([['Nama Alat',m.nama],['Merek',u.merk],['Model/Tipe',u.tipe],['No. Seri',u.seri],...m.alat.map(([k,l])=>[l,d.alat[k]]),['Nama Customer',u.inst],['Alamat Customer',u.alamat],['Nama Ruang',u.ruang],['Tanggal Terima',dt(u.tt)],['Tanggal Kalibrasi',dt(u.tk)],['Tempat Kalibrasi',u.inst],['Metode Kerja',m.mk]])}
+  <h5>I. Kondisi Ruang saat Kalibrasi</h5>${tb(['Parameter','Sebelum','Sesudah'],[['Suhu (°C)',u.rs,u.rt],['Kelembaban nisbi (%RH)',u.hs,u.ht]])}
+  <h5>II. Uji Fisik dan Fungsi</h5>${tb(['Parameter','Fisik','Fungsi'],m.fisik.map((x,i)=>[x,d.f[i].a,d.f[i].b]))}
+  <h5>III. Pengukuran Kinerja</h5>${r.blok.map(b=>`<i>${b.t}</i>`+tb(b.h,b.r)).join('')}
+  <h5>IV. Pernyataan Kesesuaian (opini dan interpretasi)</h5><p><b>${r.hasil}</b>. ${r.ket}</p>
+  <h5>V. Keterangan</h5><ol style="margin:0;padding-left:18px"><li>Ketidakpastian dilaporkan pada tingkat kepercayaan 95 % dengan faktor cakupan k sesuai tabel hasil.</li><li>Hasil kalibrasi tertelusur ke Sistem Satuan Internasional (SI) melalui alat standar pada butir 4.</li><li>Hasil hanya berlaku untuk alat dengan merek, tipe, dan nomor seri yang tercantum.</li><li>Sertifikat ini tidak boleh digandakan, kecuali seluruhnya, tanpa persetujuan tertulis dari laboratorium.</li><li>Tidak ada rekomendasi interval kalibrasi.</li></ol>
+  <h5>VI. Alat standar</h5><ol style="margin:0;padding-left:18px">${(u.std||'').split('\n').filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ol>
+  <h5>VII. Pengesahan</h5><table><tr><td class="n" style="text-align:center;height:90px;vertical-align:bottom">Petugas Kalibrasi,<br><br><br><br>${u.petugas||''}</td><td class="n" style="text-align:center;vertical-align:bottom">Disahkan oleh,<br><br><br><br>${u.penyelia||''}</td></tr></table><p style="text-align:center">— Akhir Sertifikat —</p>`;
+}
+function xls(){
+  const [d,r]=last,fl=(o,p='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v=='object'?fl(v,p+k+'.'):[[p+k,Number.isNaN(v)?'':v]]),A=XLSX.utils.aoa_to_sheet,wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,A([['Isian','Nilai'],...fl(d)]),'Input');
+  XLSX.utils.book_append_sheet(wb,A([[cur.nama+' – '+cur.mk],[],...r.blok.flatMap(b=>[[b.t],b.h,...b.r,[]]),['Pernyataan',r.hasil],[r.ket]]),'Hasil');
+  XLSX.writeFile(wb,`LK_${cur.id}_${d.u.seri||'tanpa-seri'}.xlsx`);
+}
+</script></body></html>
